@@ -1,13 +1,20 @@
 using System;
-using Fuji;
-using Matterhorn;
+using System.Reflection;
+
 class Everest{
 
     public static bool Check(string str)
     {
-        FujiLibrary fuji = new FujiLibrary();
-        MatterhornLibrary matterhorn = new MatterhornLibrary();
+        dynamic fuji = CreateInstance("AWS.Horizon.Fuji", "FujiLibrary");
+        dynamic matterhorn = CreateInstance("AWS.Horizon.Matterhorn", "MatterhornLibrary");
         return fuji.Check(str) || matterhorn.Check(str) || str == "everest";
+    }
+
+    private static dynamic CreateInstance(string assemblyName, string typeName)
+    {
+        var assembly = Assembly.Load(assemblyName);
+        var type = assembly.GetType($"{assemblyName}.{typeName}");
+        return Activator.CreateInstance(type);
     }
     
     static void Main(string[] args)
